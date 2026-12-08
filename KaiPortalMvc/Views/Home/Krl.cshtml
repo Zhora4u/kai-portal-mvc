@@ -1,6 +1,19 @@
-@model KaiPortalMvc.Models.CommuterViewModel
+﻿@model KaiPortalMvc.Models.CommuterViewModel
+@using System.Globalization
 @{
-    ViewData["Title"] = "Commuter Line Jakarta Kota ke Bogor";
+    ViewData["Title"] = "Jadwal KRL GAPEKA dan Pengingat Komuter";
+    var originName = Model.Stations.FirstOrDefault(s => s.Code == Model.Origin)?.Name ?? "Stasiun asal";
+    var destinationName = Model.Stations.FirstOrDefault(s => s.Code == Model.Destination)?.Name ?? "Stasiun tujuan";
+    var lastTrain = Model.LastTrain;
+    string ToIso(string? hhmm)
+    {
+        if (string.IsNullOrWhiteSpace(hhmm)) return string.Empty;
+        if (!TimeSpan.TryParseExact(hhmm, @"hh\:mm", CultureInfo.InvariantCulture, out var ts)) return string.Empty;
+        var now = DateTime.Now;
+        var target = now.Date.Add(ts);
+        if (target < now.AddMinutes(-1)) target = target.AddDays(1);
+        return target.ToString("o");
+    }
 }
 
 @section Styles {
@@ -65,17 +78,17 @@
     <div class="container cl-hero-grid">
         <div class="cl-hero-copy cl-reveal">
             <p class="cl-kicker cl-kicker--light"><span class="cl-kicker-line" aria-hidden="true"></span>Commuter Line Jabodetabek</p>
-            <h1 id="clHeroTitle" class="cl-hero-title">Jakarta Kota ke Bogor, tanpa macet.</h1>
-            <p class="cl-hero-lede">Simak jadwal keberangkatan, kenali armada yang melayani, dan pahami pilihan kereta jarak jauh dari Jakarta. Semua dalam satu halaman yang ringan.</p>
+            <h1 id="clHeroTitle" class="cl-hero-title">Jadwal KRL GAPEKA, siap dipakai di perjalanan.</h1>
+            <p class="cl-hero-lede">Pilih rute, lihat gerbong yang paling nyaman, pasang alarm turun stasiun, dan cek kereta terakhir agar tidak tertinggal.</p>
             <div class="cl-hero-actions">
-                <a class="cl-btn cl-btn-primary" href="#jadwal">Lihat jadwal keberangkatan</a>
-                <a class="cl-btn cl-btn-ghost" href="#armada-krl">Kenali armadanya</a>
+                <a class="cl-btn cl-btn-primary" href="#jadwal">Cari jadwal</a>
+                <a class="cl-btn cl-btn-ghost" href="#alarm-panel">Pasang alarm turun</a>
                 <button type="button" class="cl-pause cl-js-only" id="clPause" aria-pressed="false">
                     <span class="cl-pause-bars" aria-hidden="true"></span>
                     <span class="cl-pause-text">Jeda animasi</span>
                 </button>
             </div>
-            <p class="cl-hero-note">Mengacu pada Gapeka 2025. Jam dapat berubah, cek kanal resmi sebelum berangkat.</p>
+            <p class="cl-hero-note">Jadwal GAPEKA 2026 hari kerja diambil dari Atransum. Bukan data real-time, cek kanal resmi sebelum berangkat.</p>
         </div>
     </div>
 
@@ -88,8 +101,8 @@
             <use href="#cl-train"></use>
         </svg>
         <div class="cl-rails">
-            <span class="cl-station cl-station--start">Jakarta Kota</span>
-            <span class="cl-station cl-station--end">Bogor</span>
+            <span class="cl-station cl-station--start">@originName</span>
+            <span class="cl-station cl-station--end">@destinationName</span>
         </div>
     </div>
 </section>
@@ -98,74 +111,191 @@
     <div class="container">
         <div class="cl-section-head cl-reveal">
             <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Jadwal</p>
-            <h2 id="jadwalTitle">Jakarta Kota ke Bogor</h2>
-            <p class="cl-section-lede">Keberangkatan dari Stasiun Jakarta Kota menuju Stasiun Bogor. Pilih blok waktu atau cari nomor KA untuk menyaring daftar.</p>
-            <p class="cl-facts">
-                <span><strong>Pertama</strong> 05:21 WIB</span>
-                <span><strong>Terakhir</strong> 23:50 WIB</span>
-                <span><strong>Contoh</strong> @Model.Jadwal.Count keberangkatan</span>
-            </p>
+            <h2 id="jadwalTitle">Cari perjalanan KRL</h2>
+            <p class="cl-section-lede">Filter berdasarkan stasiun asal, tujuan, dan rentang waktu berangkat. Hasil menampilkan waktu tempuh, saran gerbong, dan alarm turun stasiun.</p>
         </div>
 
-        <div class="cl-toolbar cl-reveal cl-js-only">
-            <div class="cl-filter" role="group" aria-label="Filter waktu keberangkatan">
-                <button type="button" class="cl-tab is-active" data-blok="semua" aria-pressed="true">Semua</button>
-                <button type="button" class="cl-tab" data-blok="Pagi" aria-pressed="false">Pagi</button>
-                <button type="button" class="cl-tab" data-blok="Siang" aria-pressed="false">Siang</button>
-                <button type="button" class="cl-tab" data-blok="Sore" aria-pressed="false">Sore</button>
-                <button type="button" class="cl-tab" data-blok="Malam" aria-pressed="false">Malam</button>
+        <form class="cl-filter-form cl-reveal" method="get" asp-controller="Home" asp-action="Krl" aria-label="Filter jadwal KRL">
+            <div class="cl-field">
+                <label class="cl-label" for="asal">Stasiun asal</label>
+                <select class="cl-select" id="asal" name="asal">
+                    @foreach (var station in Model.Stations)
+                    {
+                        <option value="@station.Code" selected="@(station.Code == Model.Origin)">@station.Label</option>
+                    }
+                </select>
             </div>
-            <div class="cl-search">
-                <label class="cl-search-label" for="clSearch">Cari nomor KA</label>
-                <input class="cl-search-input" id="clSearch" type="search" placeholder="Contoh: 1150 atau 1470" autocomplete="off" />
+            <div class="cl-field">
+                <label class="cl-label" for="tujuan">Stasiun tujuan</label>
+                <select class="cl-select" id="tujuan" name="tujuan">
+                    @foreach (var station in Model.Stations)
+                    {
+                        <option value="@station.Code" selected="@(station.Code == Model.Destination)">@station.Label</option>
+                    }
+                </select>
             </div>
-        </div>
+            <div class="cl-field">
+                <label class="cl-label" for="jamMulai">Dari jam</label>
+                <input class="cl-select" id="jamMulai" name="jamMulai" type="time" value="@Model.TimeFrom" />
+            </div>
+            <div class="cl-field">
+                <label class="cl-label" for="jamSampai">Sampai jam</label>
+                <input class="cl-select" id="jamSampai" name="jamSampai" type="time" value="@Model.TimeTo" />
+            </div>
+            <div class="cl-field cl-field--action">
+                <button type="submit" class="cl-btn cl-btn-primary cl-btn-submit">Tampilkan jadwal</button>
+            </div>
+        </form>
 
-        <p class="cl-summary cl-js-only" aria-live="polite"><span id="clCount">Menampilkan @Model.Jadwal.Count keberangkatan</span></p>
+        <p class="cl-disclaimer cl-reveal"><strong>Sumber GAPEKA 2026:</strong> data diambil dari <a href="https://atransum.com/gapeka-2026" target="_blank" rel="noopener">Atransum</a> untuk hari kerja. Bukan data real-time dan bukan pengganti jadwal resmi KAI Commuter.</p>
+        <p class="cl-filter-note cl-reveal">Jika jam selesai lebih kecil dari jam mulai, rentang dianggap melewati tengah malam.</p>
 
-        <div class="cl-state cl-loading cl-js-only" id="clLoading" hidden>
-            <span class="cl-spinner" aria-hidden="true"></span>
-            <span>Memuat jadwal...</span>
-        </div>
-        <div class="cl-state cl-empty" id="clEmpty" hidden>
-            <strong>Tidak ada keberangkatan yang cocok.</strong>
-            <span>Coba blok waktu lain atau hapus kata kunci pencarian.</span>
-        </div>
-        <div class="cl-state cl-error" id="clError" hidden>
-            <strong>Jadwal gagal ditampilkan.</strong>
-            <span>Muat ulang halaman, lalu coba lagi.</span>
-        </div>
+        @if (lastTrain != null)
+        {
+            var deadlineIso = ToIso(lastTrain.PlatformDeadlineTime);
+            <div class="cl-last-train cl-reveal" id="lastTrainCard"
+                 data-origin="@lastTrain.OriginName"
+                 data-destination="@lastTrain.DestinationName"
+                 data-departure="@lastTrain.DepartureTime"
+                 data-deadline="@lastTrain.PlatformDeadlineTime"
+                 data-deadline-iso="@deadlineIso">
+                <div class="cl-last-train-main">
+                    <p class="cl-last-train-kicker">Last train catcher</p>
+                    <h3>Kereta terakhir @lastTrain.OriginName ke @lastTrain.DestinationName</h3>
+                    <p class="cl-last-train-meta">Berangkat <strong>@lastTrain.DepartureTime WIB</strong> · tiba @lastTrain.ArrivalTime WIB · KA @lastTrain.TrainNumber (@lastTrain.LineName)</p>
+                    <p class="cl-last-train-meta">Batas aman sampai di peron: <strong>@lastTrain.PlatformDeadlineTime WIB</strong> (10 menit sebelum berangkat)</p>
+                </div>
+                <div class="cl-last-train-side">
+                    <p class="cl-last-train-label">Sisa waktu ke batas peron</p>
+                    <p class="cl-last-train-countdown" id="lastTrainCountdown" aria-live="polite">Menghitung...</p>
+                    <p class="cl-last-train-status" id="lastTrainStatus">Pantau waktu agar tidak ketinggalan.</p>
+                </div>
+            </div>
+        }
 
-        <noscript>
-            <style>
-                .cl-js-only { display: none !important; }
-            </style>
-            <p class="cl-summary">JavaScript nonaktif, seluruh contoh jadwal ditampilkan di bawah ini.</p>
-        </noscript>
+        <p class="cl-summary cl-reveal" aria-live="polite">Menampilkan <strong>@Model.Jadwal.Count</strong> perjalanan dari @originName ke @destinationName.</p>
 
-        <div class="cl-schedule" id="clList">
-            @foreach (var item in Model.Jadwal)
-            {
-                <article class="cl-trip" data-blok="@item.Blok" data-nomor="@item.NomorKa">
-                    <div class="cl-trip-time">
-                        <span class="cl-trip-clock">@item.Berangkat</span>
-                        <span class="cl-trip-station">Jakarta Kota</span>
-                        <span class="cl-trip-ka">KA @item.NomorKa</span>
-                    </div>
-                    <div class="cl-trip-line" aria-hidden="true">
-                        <span class="cl-trip-dot"></span>
-                        <span class="cl-trip-rail"></span>
-                        <span class="cl-trip-dot"></span>
-                    </div>
-                    <div class="cl-trip-time cl-trip-time--end">
-                        <span class="cl-trip-clock">@item.Tiba</span>
-                        <span class="cl-trip-station">Bogor</span>
-                    </div>
-                </article>
-            }
+        @if (Model.Jadwal.Count == 0)
+        {
+            <div class="cl-state cl-empty">
+                @if (Model.Origin == Model.Destination)
+                {
+                    <strong>Stasiun asal dan tujuan masih sama.</strong>
+                    <span>Pilih stasiun tujuan yang berbeda untuk melihat jadwal.</span>
+                }
+                else if (!Model.HasDirectRoute)
+                {
+                    <strong>Belum ada perjalanan langsung pada dataset untuk arah ini.</strong>
+                    <span>Pastikan asal dan tujuan berada di satu line. Sebagian rute loop Cikarang hanya dilayani satu arah, jadi coba balik arah atau pilih stasiun transit.</span>
+                }
+                else
+                {
+                    <strong>Tidak ada keberangkatan pada rentang jam tersebut.</strong>
+                    <span>Ada @Model.TotalDirectTrips perjalanan di rute ini di luar filter jam. Longgarkan atau kosongkan rentang waktu.</span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cl-schedule" id="clList">
+                @foreach (var item in Model.Jadwal)
+                {
+                    var alarmIso = ToIso(item.ArrivalTime);
+                    <article class="cl-trip cl-trip--rich" data-trip-key="@item.TripKey">
+                        <div class="cl-trip-top">
+                            <div class="cl-trip-route">
+                                <span class="cl-trip-line-badge" style="--line-color:@item.LineColor">@item.LineName</span>
+                                <span class="cl-trip-ka">KA @item.TrainNumber</span>
+                            </div>
+                            <div class="cl-trip-duration">
+                                <span class="cl-trip-duration-label">Durasi</span>
+                                <strong>@item.DurationText</strong>
+                            </div>
+                        </div>
+
+                        <div class="cl-trip-main">
+                            <div class="cl-trip-time">
+                                <span class="cl-trip-clock">@item.DepartureTime</span>
+                                <span class="cl-trip-station">@item.OriginName</span>
+                                <span class="cl-trip-code">@item.OriginCode</span>
+                            </div>
+                            <div class="cl-trip-line" aria-hidden="true">
+                                <span class="cl-trip-dot"></span>
+                                <span class="cl-trip-rail"></span>
+                                <span class="cl-trip-dot"></span>
+                            </div>
+                            <div class="cl-trip-time cl-trip-time--end">
+                                <span class="cl-trip-clock">@item.ArrivalTime</span>
+                                <span class="cl-trip-station">@item.DestinationName</span>
+                                <span class="cl-trip-code">@item.DestinationCode</span>
+                            </div>
+                        </div>
+
+                        <div class="cl-trip-meta">
+                            <div class="cl-carriage-guide">
+                                <div class="cl-carriage-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 120 44" focusable="false">
+                                        <rect x="2" y="8" width="24" height="28" rx="4" class="car-seg"></rect>
+                                        <rect x="29" y="8" width="24" height="28" rx="4" class="car-seg is-mid"></rect>
+                                        <rect x="56" y="8" width="24" height="28" rx="4" class="car-seg"></rect>
+                                        <rect x="83" y="8" width="24" height="28" rx="4" class="car-seg is-end"></rect>
+                                        <circle cx="18" cy="38" r="3" class="car-wheel"></circle>
+                                        <circle cx="102" cy="38" r="3" class="car-wheel"></circle>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="cl-carriage-label">Smart carriage guide</p>
+                                    <p class="cl-carriage-value">
+                                        <span class="cl-badge-carriage">@item.RecommendedCarriage</span>
+                                        @if (item.DestinationIsTransitHub)
+                                        {
+                                            <span class="cl-badge-hub">Transit hub</span>
+                                        }
+                                    </p>
+                                    <p class="cl-carriage-note">Saran posisi ini membantu akses keluar lebih cepat di @item.DestinationName.</p>
+                                </div>
+                            </div>
+
+                            <div class="cl-trip-actions">
+                                <button type="button"
+                                        class="cl-btn cl-btn-ghost cl-btn-small cl-alarm-set"
+                                        data-trip-key="@item.TripKey"
+                                        data-train="@item.TrainNumber"
+                                        data-line="@item.LineName"
+                                        data-origin="@item.OriginName"
+                                        data-destination="@item.DestinationName"
+                                        data-arrival="@item.ArrivalTime"
+                                        data-arrival-iso="@alarmIso"
+                                        data-previous-station="@item.PreviousStationName"
+                                        data-previous-time="@item.PreviousStationTime">
+                                    Pasang alarm turun
+                                </button>
+                                <p class="cl-trip-alarm-hint">Alarm aktif 2 menit sebelum tiba di @item.DestinationName.</p>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <p class="cl-source">Sumber jadwal: <a href="https://atransum.com/gapeka-2026" target="_blank" rel="noopener">Atransum GAPEKA 2026</a> untuk hari kerja. Ini bukan data real-time. Selalu cek kanal resmi KAI Commuter sebelum berangkat.</p>
+    </div>
+</section>
+
+<section class="cl-section cl-alarm-panel" id="alarm-panel" aria-labelledby="alarmPanelTitle">
+    <div class="container">
+        <div class="cl-section-head cl-reveal">
+            <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Alarm turun stasiun</p>
+            <h2 id="alarmPanelTitle">Pengingat tersimpan di browser</h2>
+            <p class="cl-section-lede">Alarm berjalan di browser Anda. Izin notifikasi diminta saat pasang alarm. Jika notifikasi ditolak, pengingat tetap tampil di halaman dan disertai suara serta getar jika didukung perangkat.</p>
         </div>
-
-        <p class="cl-source">Jadwal mengacu pada Gapeka 2025 untuk contoh keberangkatan hari kerja. Jam dapat berubah, terutama pada akhir pekan dan hari libur. Periksa jadwal resmi di aplikasi Access by KAI atau kci.id sebelum berangkat.</p>
+        <div class="cl-alarm-list" id="clAlarmList" aria-live="polite">
+            <p class="cl-empty">Belum ada alarm. Pilih perjalanan di atas, lalu tekan Pasang alarm turun.</p>
+        </div>
+        <div class="cl-alarm-actions">
+            <button type="button" class="cl-btn cl-btn-ghost cl-btn-small" id="clTestAlarm">Uji suara dan getar</button>
+            <button type="button" class="cl-btn cl-btn-ghost cl-btn-small cl-danger" id="clClearAlarms">Hapus semua alarm</button>
+        </div>
     </div>
 </section>
 
@@ -241,17 +371,20 @@
         <div class="cl-cta cl-reveal">
             <div>
                 <h2 id="ctaTitle">Cek jadwal resmi dan tarif terbaru</h2>
-                <p>Jam di halaman ini adalah contoh dari Gapeka 2025. Untuk tarif, promo, dan perubahan harian, gunakan kanal resmi KAI Commuter.</p>
+                <p>Jam di halaman ini mengikuti GAPEKA 2026 hari kerja dari Atransum. Untuk tarif, promo, dan perubahan harian, gunakan kanal resmi KAI Commuter.</p>
             </div>
             <div class="cl-cta-actions">
-                <a class="cl-btn cl-btn-primary" href="https://www.kci.id/" target="_blank" rel="noopener">Buka kci.id</a>
+                <a class="cl-btn cl-btn-primary" href="https://www.kai.id/" target="_blank" rel="noopener">Buka kai.id</a>
                 <a class="cl-btn cl-btn-ghost cl-btn-ghost--dark" asp-controller="Home" asp-action="Index">Pesan tiket antarkota</a>
             </div>
         </div>
-        <p class="cl-credit">Referensi: Gapeka 2025 dari KAI Commuter, pemberitaan Detik dan Kompas tentang jadwal KRL Bogor, serta dokumentasi armada dari Wikipedia dan Wikimedia Commons. Ilustrasi kereta dibuat khusus untuk halaman ini.</p>
+        <p class="cl-credit">Sumber jadwal: Atransum GAPEKA 2026. Referensi pendukung: KAI Commuter, dokumentasi armada dari Wikipedia dan Wikimedia Commons. Ilustrasi kereta dibuat khusus untuk halaman ini.</p>
     </div>
 </section>
 
+<div class="cl-toast cl-js-only" id="clToast" role="status" aria-live="polite" hidden></div>
+
 @section Scripts {
     <script src="~/js/commuter.js" asp-append-version="true"></script>
+    <script src="~/js/commuter-alarm.js" asp-append-version="true"></script>
 }

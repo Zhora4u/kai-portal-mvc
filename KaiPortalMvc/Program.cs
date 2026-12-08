@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.HttpOverrides;
+﻿using Microsoft.AspNetCore.HttpOverrides;
+using KaiPortalMvc.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,7 @@ if (!string.IsNullOrWhiteSpace(port))
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IGapekaScheduleService, GapekaScheduleService>();
 
 var app = builder.Build();
 
