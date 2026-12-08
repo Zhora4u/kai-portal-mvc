@@ -1,0 +1,77 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "publish: Release",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "publish",
+                "KaiPortalMvc/KaiPortalMvc.csproj",
+                "-c",
+                "Release",
+                "-o",
+                "publish"
+            ],
+            "problemMatcher": "$msCompile",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "deploy: MonsterASP (FTP/FTPS)",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/deploy.ps1",
+                "-FtpHost",
+                "${input:ftpHost}",
+                "-FtpUser",
+                "${input:ftpUser}",
+                "-RemotePath",
+                "${input:remotePath}",
+                "-Mode",
+                "${input:ftpMode}"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "ftpHost",
+            "type": "promptString",
+            "description": "FTP host MonsterASP (contoh: ftp.domainanda.com)"
+        },
+        {
+            "id": "ftpUser",
+            "type": "promptString",
+            "description": "Username FTP MonsterASP"
+        },
+        {
+            "id": "remotePath",
+            "type": "promptString",
+            "description": "Folder tujuan di server (contoh: / atau /wwwroot)",
+            "default": "/"
+        },
+        {
+            "id": "ftpMode",
+            "type": "pickString",
+            "description": "Mode koneksi FTP",
+            "options": [
+                "ftps",
+                "ftp"
+            ],
+            "default": "ftps"
+        }
+    ]
+}

@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KAI Access Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        :root {
+            --kai-navy: #0c2340;
+            --kai-blue: #16437e;
+            --kai-orange: #f26522;
+            --kai-orange-hover: #d95214;
+            --kai-surface: #f4f7fb;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--kai-surface);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Navbar Glassmorphism */
+        .kai-navbar {
+            background: rgba(12, 35, 64, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--kai-orange), #ff8a4c);
+            color: #fff;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 14px rgba(242, 101, 34, 0.35);
+        }
+
+        /* Hero Section dengan Animasi Gradien & Pola */
+        .hero-section {
+            background: linear-gradient(125deg, #08182e 0%, #143d73 55%, #1d5296 100%);
+            color: #fff;
+            padding: 4.5rem 0 6.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(65px);
+            opacity: 0.35;
+            animation: floatOrb 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 340px;
+            height: 340px;
+            background: var(--kai-orange);
+            top: -80px;
+            right: -60px;
+        }
+
+        .orb-2 {
+            width: 280px;
+            height: 280px;
+            background: #38bdf8;
+            bottom: -90px;
+            left: 5%;
+            animation-delay: 2s;
+        }
+
+        @@keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-25px, 20px) scale(1.08); }
+        }
+
+        /* Animasi Masuk Bertahap */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(22px);
+            animation: fadeUpAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @@keyframes fadeUpAnim {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Kartu Pencarian Mengambang */
+        .search-card {
+            margin-top: -4.2rem;
+            border: none;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 20px 45px rgba(12, 35, 64, 0.10);
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-kai-orange {
+            background: linear-gradient(135deg, var(--kai-orange), #ff7b39);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-kai-orange:hover {
+            background: linear-gradient(135deg, var(--kai-orange-hover), var(--kai-orange));
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(242, 101, 34, 0.35);
+        }
+
+        /* Kartu Jadwal Kereta & Hover Effect */
+        .train-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #fff;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .train-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: var(--kai-blue);
+            transition: background 0.28s ease;
+        }
+
+        .train-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 35px rgba(12, 35, 64, 0.09);
+            border-color: #cbd5e1;
+        }
+
+        .train-card:hover::before {
+            background: var(--kai-orange);
+        }
+
+        /* Garis Rute Kereta Animasi */
+        .route-line {
+            height: 2px;
+            background: #cbd5e1;
+            position: relative;
+            flex-grow: 1;
+            margin: 0 14px;
+        }
+
+        .route-line::after {
+            content: "\F5E5";
+            font-family: "bootstrap-icons";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 0 6px;
+            color: var(--kai-orange);
+            font-size: 1rem;
+            transition: left 0.4s ease;
+        }
+
+        .train-card:hover .route-line::after {
+            left: 65%;
+        }
+
+        .badge-kelas-luxury { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-kelas-eksekutif { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .badge-kelas-ekonomi { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+        .kai-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.15rem;
+        }
+
+        .nav-mini {
+            color: rgba(255, 255, 255, 0.82);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .nav-mini:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .nav-mini.is-current {
+            color: #fff;
+            background: rgba(242, 101, 34, 0.20);
+        }
+
+        .nav-mini:focus-visible {
+            outline: 2px solid #ffb27a;
+            outline-offset: 2px;
+        }
+
+        @@media (max-width: 575.98px) {
+            .kai-brand-text {
+                display: none;
+            }
+
+            .nav-mini {
+                padding: 0.45rem 0.55rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        .skip-link {
+            position: absolute;
+            left: 1rem;
+            top: -60px;
+            z-index: 2000;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--kai-navy);
+            font-weight: 600;
+            text-decoration: none;
+            transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+            top: 1rem;
+            outline: 3px solid var(--kai-orange);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">Lewati ke konten</a>
+    <nav class="navbar navbar-expand-lg navbar-dark kai-navbar sticky-top py-3">
+        <div class="container">
+            @{ var currentAction = ViewContext.RouteData.Values["action"]?.ToString(); }
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" asp-controller="Home" asp-action="Index">
+                <span class="brand-badge">KAI</span>
+                <span class="kai-brand-text">Portal Reservasi</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2 gap-lg-3">
+                <div class="kai-nav-links">
+                    <a class="nav-mini @(currentAction == "Index" ? "is-current" : "")" asp-controller="Home" asp-action="Index">Beranda</a>
+                    <a class="nav-mini @(currentAction == "Krl" ? "is-current" : "")" asp-controller="Home" asp-action="Krl">Commuter Line</a>
+                </div>
+                <span class="badge bg-light text-dark rounded-pill px-3 py-2 fw-semibold d-none d-lg-inline-flex align-items-center">
+                    <i class="bi bi-clock me-1 text-primary"></i><span id="liveClock">--:--</span> WIB
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="py-4 mt-5 border-top bg-white text-center text-muted small">
+        <div class="container">
+            © @DateTime.Now.Year KAI Portal MVC • Sistem Informasi Jadwal & Pemesanan Kereta Api Antar Kota
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent =
+                now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

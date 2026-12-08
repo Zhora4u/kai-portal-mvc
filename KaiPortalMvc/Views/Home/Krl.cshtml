@@ -1,0 +1,257 @@
+@model KaiPortalMvc.Models.CommuterViewModel
+@{
+    ViewData["Title"] = "Commuter Line Jakarta Kota ke Bogor";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/commuter.css" asp-append-version="true" />
+}
+
+<svg class="cl-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+        <g id="cl-car">
+            <rect x="0" y="10" width="224" height="86" rx="12" fill="var(--train-body,#c8102e)" />
+            <rect x="0" y="2" width="224" height="14" rx="6" fill="rgba(0,0,0,0.22)" />
+            <rect x="0" y="80" width="224" height="9" fill="var(--train-accent,#f2c200)" />
+            <rect x="6" y="88" width="212" height="9" rx="4" fill="#232c38" />
+            <rect x="12" y="20" width="30" height="30" rx="4" fill="#d9f1ff" />
+            <rect x="52" y="18" width="20" height="66" rx="3" fill="rgba(0,0,0,0.18)" />
+            <rect x="80" y="20" width="30" height="30" rx="4" fill="#d9f1ff" />
+            <rect x="118" y="20" width="30" height="30" rx="4" fill="#d9f1ff" />
+            <rect x="156" y="18" width="20" height="66" rx="3" fill="rgba(0,0,0,0.18)" />
+            <rect x="184" y="20" width="28" height="30" rx="4" fill="#d9f1ff" />
+            <rect x="24" y="96" width="58" height="12" rx="5" fill="#1b2531" />
+            <circle cx="38" cy="115" r="8" fill="#10161e" />
+            <circle cx="68" cy="115" r="8" fill="#10161e" />
+            <rect x="140" y="96" width="58" height="12" rx="5" fill="#1b2531" />
+            <circle cx="154" cy="115" r="8" fill="#10161e" />
+            <circle cx="184" cy="115" r="8" fill="#10161e" />
+        </g>
+        <g id="cl-loco">
+            <path d="M2 16 H160 L198 40 V96 H2 Z" fill="var(--train-body,#16437e)" />
+            <rect x="2" y="8" width="164" height="12" rx="5" fill="rgba(0,0,0,0.22)" />
+            <rect x="2" y="82" width="196" height="9" fill="var(--train-accent,#f26522)" />
+            <rect x="8" y="90" width="184" height="8" rx="3" fill="#232c38" />
+            <path d="M152 28 H182 L194 42 H152 Z" fill="#0f1a26" />
+            <rect x="24" y="28" width="34" height="28" rx="4" fill="#d9f1ff" />
+            <rect x="68" y="28" width="34" height="28" rx="4" fill="#d9f1ff" />
+            <rect x="112" y="28" width="30" height="28" rx="4" fill="#d9f1ff" />
+            <rect x="30" y="96" width="60" height="12" rx="5" fill="#1b2531" />
+            <circle cx="44" cy="115" r="8" fill="#10161e" />
+            <circle cx="78" cy="115" r="8" fill="#10161e" />
+            <rect x="120" y="96" width="60" height="12" rx="5" fill="#1b2531" />
+            <circle cx="134" cy="115" r="8" fill="#10161e" />
+            <circle cx="166" cy="115" r="8" fill="#10161e" />
+            <circle cx="194" cy="66" r="5" fill="#ffe08a" />
+        </g>
+        <g id="cl-train">
+            <use href="#cl-car" x="6" y="0" />
+            <use href="#cl-car" x="242" y="0" />
+            <use href="#cl-car" x="478" y="0" />
+            <rect x="676" y="26" width="26" height="34" rx="8" fill="#0f1a26" />
+            <circle cx="700" cy="86" r="5" fill="#ffe08a" />
+            <path d="M336 2 L350 -8 L364 2" fill="none" stroke="#2a3542" stroke-width="3" />
+            <rect x="338" y="0" width="24" height="3" rx="1.5" fill="#2a3542" />
+        </g>
+        <g id="cl-kajj">
+            <use href="#cl-car" x="6" y="0" />
+            <use href="#cl-car" x="242" y="0" />
+            <use href="#cl-loco" x="470" y="0" />
+        </g>
+    </defs>
+</svg>
+
+<section class="cl-hero" id="atas" aria-labelledby="clHeroTitle">
+    <div class="container cl-hero-grid">
+        <div class="cl-hero-copy cl-reveal">
+            <p class="cl-kicker cl-kicker--light"><span class="cl-kicker-line" aria-hidden="true"></span>Commuter Line Jabodetabek</p>
+            <h1 id="clHeroTitle" class="cl-hero-title">Jakarta Kota ke Bogor, tanpa macet.</h1>
+            <p class="cl-hero-lede">Simak jadwal keberangkatan, kenali armada yang melayani, dan pahami pilihan kereta jarak jauh dari Jakarta. Semua dalam satu halaman yang ringan.</p>
+            <div class="cl-hero-actions">
+                <a class="cl-btn cl-btn-primary" href="#jadwal">Lihat jadwal keberangkatan</a>
+                <a class="cl-btn cl-btn-ghost" href="#armada-krl">Kenali armadanya</a>
+                <button type="button" class="cl-pause cl-js-only" id="clPause" aria-pressed="false">
+                    <span class="cl-pause-bars" aria-hidden="true"></span>
+                    <span class="cl-pause-text">Jeda animasi</span>
+                </button>
+            </div>
+            <p class="cl-hero-note">Mengacu pada Gapeka 2025. Jam dapat berubah, cek kanal resmi sebelum berangkat.</p>
+        </div>
+    </div>
+
+    <div class="cl-scene" aria-hidden="true">
+        <div class="cl-scene-glow"></div>
+        <svg class="cl-hero-train" viewBox="0 -12 720 138" focusable="false" style="--train-body:#c8102e;--train-accent:#f6c445">
+            <use href="#cl-train"></use>
+        </svg>
+        <svg class="cl-hero-train cl-hero-train--alt" viewBox="0 -12 720 138" focusable="false" style="--train-body:#c8102e;--train-accent:#f6c445">
+            <use href="#cl-train"></use>
+        </svg>
+        <div class="cl-rails">
+            <span class="cl-station cl-station--start">Jakarta Kota</span>
+            <span class="cl-station cl-station--end">Bogor</span>
+        </div>
+    </div>
+</section>
+
+<section class="cl-section" id="jadwal" aria-labelledby="jadwalTitle">
+    <div class="container">
+        <div class="cl-section-head cl-reveal">
+            <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Jadwal</p>
+            <h2 id="jadwalTitle">Jakarta Kota ke Bogor</h2>
+            <p class="cl-section-lede">Keberangkatan dari Stasiun Jakarta Kota menuju Stasiun Bogor. Pilih blok waktu atau cari nomor KA untuk menyaring daftar.</p>
+            <p class="cl-facts">
+                <span><strong>Pertama</strong> 05:21 WIB</span>
+                <span><strong>Terakhir</strong> 23:50 WIB</span>
+                <span><strong>Contoh</strong> @Model.Jadwal.Count keberangkatan</span>
+            </p>
+        </div>
+
+        <div class="cl-toolbar cl-reveal cl-js-only">
+            <div class="cl-filter" role="group" aria-label="Filter waktu keberangkatan">
+                <button type="button" class="cl-tab is-active" data-blok="semua" aria-pressed="true">Semua</button>
+                <button type="button" class="cl-tab" data-blok="Pagi" aria-pressed="false">Pagi</button>
+                <button type="button" class="cl-tab" data-blok="Siang" aria-pressed="false">Siang</button>
+                <button type="button" class="cl-tab" data-blok="Sore" aria-pressed="false">Sore</button>
+                <button type="button" class="cl-tab" data-blok="Malam" aria-pressed="false">Malam</button>
+            </div>
+            <div class="cl-search">
+                <label class="cl-search-label" for="clSearch">Cari nomor KA</label>
+                <input class="cl-search-input" id="clSearch" type="search" placeholder="Contoh: 1150 atau 1470" autocomplete="off" />
+            </div>
+        </div>
+
+        <p class="cl-summary cl-js-only" aria-live="polite"><span id="clCount">Menampilkan @Model.Jadwal.Count keberangkatan</span></p>
+
+        <div class="cl-state cl-loading cl-js-only" id="clLoading" hidden>
+            <span class="cl-spinner" aria-hidden="true"></span>
+            <span>Memuat jadwal...</span>
+        </div>
+        <div class="cl-state cl-empty" id="clEmpty" hidden>
+            <strong>Tidak ada keberangkatan yang cocok.</strong>
+            <span>Coba blok waktu lain atau hapus kata kunci pencarian.</span>
+        </div>
+        <div class="cl-state cl-error" id="clError" hidden>
+            <strong>Jadwal gagal ditampilkan.</strong>
+            <span>Muat ulang halaman, lalu coba lagi.</span>
+        </div>
+
+        <noscript>
+            <style>
+                .cl-js-only { display: none !important; }
+            </style>
+            <p class="cl-summary">JavaScript nonaktif, seluruh contoh jadwal ditampilkan di bawah ini.</p>
+        </noscript>
+
+        <div class="cl-schedule" id="clList">
+            @foreach (var item in Model.Jadwal)
+            {
+                <article class="cl-trip" data-blok="@item.Blok" data-nomor="@item.NomorKa">
+                    <div class="cl-trip-time">
+                        <span class="cl-trip-clock">@item.Berangkat</span>
+                        <span class="cl-trip-station">Jakarta Kota</span>
+                        <span class="cl-trip-ka">KA @item.NomorKa</span>
+                    </div>
+                    <div class="cl-trip-line" aria-hidden="true">
+                        <span class="cl-trip-dot"></span>
+                        <span class="cl-trip-rail"></span>
+                        <span class="cl-trip-dot"></span>
+                    </div>
+                    <div class="cl-trip-time cl-trip-time--end">
+                        <span class="cl-trip-clock">@item.Tiba</span>
+                        <span class="cl-trip-station">Bogor</span>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <p class="cl-source">Jadwal mengacu pada Gapeka 2025 untuk contoh keberangkatan hari kerja. Jam dapat berubah, terutama pada akhir pekan dan hari libur. Periksa jadwal resmi di aplikasi Access by KAI atau kci.id sebelum berangkat.</p>
+    </div>
+</section>
+
+<section class="cl-section cl-section--tint" id="armada-krl" aria-labelledby="krlTitle">
+    <div class="container">
+        <div class="cl-section-head cl-reveal">
+            <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Armada</p>
+            <h2 id="krlTitle">Jenis KRL yang melayani</h2>
+            <p class="cl-section-lede">Deretan KRL AC eks Jepang serta generasi baru buatan INKA dan CRRC. Warna pada ilustrasi mengikuti livery asli armada.</p>
+        </div>
+
+        <div class="cl-grid cl-grid--krl">
+            @{ int idx = 0; }
+            @foreach (var item in Model.DaftarKrl)
+            {
+                var featured = idx == 0;
+                var wide = item.Nama == "Generasi baru";
+                var cardClass = "cl-card cl-reveal" + (featured ? " is-featured" : "") + (wide ? " is-wide" : "");
+                <article class="@cardClass" style="--reveal-delay:@(idx * 70)ms;--train-body:@item.WarnaBadan;--train-accent:@item.WarnaAksen">
+                    <div class="cl-card-media">
+                        <svg class="cl-train-art" viewBox="0 -12 720 138" role="img" aria-label="Ilustrasi @item.Nama">
+                            <use href="#cl-train"></use>
+                        </svg>
+                        <span class="cl-card-illus">Ilustrasi</span>
+                    </div>
+                    <div class="cl-card-body">
+                        <div class="cl-card-top">
+                            <h3>@item.Nama</h3>
+                            <span class="cl-status @(item.Status == "Aktif" ? "is-active" : "is-retired")">@item.Status</span>
+                        </div>
+                        <p class="cl-card-meta">@item.Asal · @item.Tahun</p>
+                        <p class="cl-card-desc">@item.Keterangan</p>
+                    </div>
+                </article>
+                idx++;
+            }
+        </div>
+    </div>
+</section>
+
+<section class="cl-section" id="armada-kajj" aria-labelledby="kajjTitle">
+    <div class="container">
+        <div class="cl-section-head cl-reveal">
+            <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Antarkota</p>
+            <h2 id="kajjTitle">KAJJ, Kereta Api Jarak Jauh</h2>
+            <p class="cl-section-lede">Pilihan kereta antarkota dari Jakarta dan Bandung untuk perjalanan lintas Jawa. Rute dan kelas mengikuti layanan yang umum beroperasi.</p>
+        </div>
+
+        <div class="cl-grid cl-grid--kajj">
+            @foreach (var item in Model.DaftarKajj)
+            {
+                <article class="cl-card cl-card--kajj cl-reveal" style="--reveal-delay:80ms;--train-body:@item.WarnaBadan;--train-accent:@item.WarnaAksen">
+                    <div class="cl-card-media">
+                        <svg class="cl-train-art" viewBox="0 -12 720 138" role="img" aria-label="Ilustrasi @item.Nama">
+                            <use href="#cl-kajj"></use>
+                        </svg>
+                        <span class="cl-card-illus">Ilustrasi</span>
+                    </div>
+                    <div class="cl-card-body">
+                        <h3>@item.Nama</h3>
+                        <p class="cl-card-route"><span class="cl-route-dot" aria-hidden="true"></span>@item.Rute</p>
+                        <p class="cl-card-class">@item.Kelas</p>
+                        <p class="cl-card-desc">@item.Keterangan</p>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="cl-cta-wrap" aria-labelledby="ctaTitle">
+    <div class="container">
+        <div class="cl-cta cl-reveal">
+            <div>
+                <h2 id="ctaTitle">Cek jadwal resmi dan tarif terbaru</h2>
+                <p>Jam di halaman ini adalah contoh dari Gapeka 2025. Untuk tarif, promo, dan perubahan harian, gunakan kanal resmi KAI Commuter.</p>
+            </div>
+            <div class="cl-cta-actions">
+                <a class="cl-btn cl-btn-primary" href="https://www.kci.id/" target="_blank" rel="noopener">Buka kci.id</a>
+                <a class="cl-btn cl-btn-ghost cl-btn-ghost--dark" asp-controller="Home" asp-action="Index">Pesan tiket antarkota</a>
+            </div>
+        </div>
+        <p class="cl-credit">Referensi: Gapeka 2025 dari KAI Commuter, pemberitaan Detik dan Kompas tentang jadwal KRL Bogor, serta dokumentasi armada dari Wikipedia dan Wikimedia Commons. Ilustrasi kereta dibuat khusus untuk halaman ini.</p>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/commuter.js" asp-append-version="true"></script>
+}
