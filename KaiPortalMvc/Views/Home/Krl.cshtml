@@ -153,7 +153,7 @@
         @if (lastTrain != null)
         {
             var deadlineIso = ToIso(lastTrain.PlatformDeadlineTime);
-            <div class="cl-last-train cl-reveal" id="lastTrainCard"
+            <div class="cl-last-train" id="lastTrainCard"
                  data-origin="@lastTrain.OriginName"
                  data-destination="@lastTrain.DestinationName"
                  data-departure="@lastTrain.DepartureTime"
@@ -201,6 +201,7 @@
                 @foreach (var item in Model.Jadwal)
                 {
                     var alarmIso = ToIso(item.ArrivalTime);
+                    var formation = Model.GetLineFormation(item.LineId);
                     <article class="cl-trip cl-trip--rich" data-trip-key="@item.TripKey">
                         <div class="cl-trip-top">
                             <div class="cl-trip-route">
@@ -273,12 +274,155 @@
                                 <p class="cl-trip-alarm-hint">Alarm aktif 2 menit sebelum tiba di @item.DestinationName.</p>
                             </div>
                         </div>
+
+                        <details class="cl-trip-detail">
+                            <summary>
+                                <span>Detail rangkaian &amp; nomor KA</span>
+                                <span class="cl-trip-detail-summary">@(formation?.CarCount ?? "Belum tercantum")</span>
+                            </summary>
+                            <div class="cl-trip-detail-body">
+                                <dl class="cl-trip-detail-grid">
+                                    <div>
+                                        <dt>Nomor KA</dt>
+                                        <dd>@item.TrainNumber</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Line</dt>
+                                        <dd>@item.LineName</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Jumlah gerbong</dt>
+                                        <dd>@(formation?.CarCount ?? "Belum tercantum")</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Formasi</dt>
+                                        <dd>@(formation?.Formation ?? "Belum tersedia")</dd>
+                                    </div>
+                                </dl>
+                                <p class="cl-trip-detail-note">@(formation?.FleetNote ?? "Data formasi resmi per line belum tersedia.")</p>
+                                <p class="cl-trip-detail-note"><strong>Nomor seri rangkaian:</strong> @(formation?.SerialNote ?? "Tidak dipublikasikan per KA.")</p>
+                                @if (formation != null && !string.IsNullOrWhiteSpace(formation.SourceUrl))
+                                {
+                                    <p class="cl-trip-detail-source">Sumber: <a href="@formation.SourceUrl" target="_blank" rel="noopener">@formation.SourceName</a> · @formation.SourceDate</p>
+                                }
+                                <button type="button" class="cl-btn cl-btn-ghost cl-btn-small cl-trip-detail-jump" data-consist-jump="@item.LineId">Lihat formasi line ini</button>
+                            </div>
+                        </details>
                     </article>
                 }
             </div>
         }
 
         <p class="cl-source">Sumber jadwal: <a href="https://atransum.com/gapeka-2026" target="_blank" rel="noopener">Atransum GAPEKA 2026</a> untuk hari kerja. Ini bukan data real-time. Selalu cek kanal resmi KAI Commuter sebelum berangkat.</p>
+    </div>
+</section>
+
+@{
+    var consistDefaultId = Model.LineSummaries.FirstOrDefault()?.LineId;
+}
+<section class="cl-section cl-section--tint" id="rangkaian" aria-labelledby="rangkaianTitle">
+    <div class="container">
+        <div class="cl-section-head cl-reveal">
+            <p class="cl-kicker"><span class="cl-kicker-line" aria-hidden="true"></span>Rangkaian dan jalur</p>
+            <h2 id="rangkaianTitle">Kenali gerbong sebelum naik</h2>
+            <p class="cl-section-lede">Pilih line, lalu klik gerbong untuk melihat posisinya. Formasi SF8, SF10, dan SF12 mengikuti rilis per line. Kereta khusus wanita berada di gerbong paling depan dan paling belakang pada jam yang ditetapkan KAI Commuter, dan data ini tidak dimuat di GAPEKA 2026.</p>
+        </div>
+
+        <div class="cl-consist cl-reveal" id="clConsist">
+            <div class="cl-consist-tabs" role="group" aria-label="Pilih line KRL">
+                @foreach (var line in Model.LineSummaries)
+                {
+                    <button type="button"
+                            class="cl-consist-tab"
+                            data-consist-target="@line.LineId"
+                            aria-pressed="@(line.LineId == consistDefaultId ? "true" : "false")"
+                            style="--line-color:@line.LineColor">
+                        <span class="cl-consist-tab-dot" aria-hidden="true"></span>@line.LineName
+                    </button>
+                }
+            </div>
+
+            @foreach (var line in Model.LineSummaries)
+            {
+                var formation = Model.GetLineFormation(line.LineId);
+                var formationText = formation?.Formation ?? "Belum tersedia";
+                var sizes = new List<int>();
+                foreach (var size in new[] { 8, 10, 12 })
+                {
+                    if (formationText.Contains("SF" + size, StringComparison.OrdinalIgnoreCase))
+                    {
+                        sizes.Add(size);
+                    }
+                }
+                var defaultSize = sizes.Count > 0 ? sizes[sizes.Count - 1] : 0;
+                string? panelHidden = line.LineId == consistDefaultId ? null : "hidden";
+
+                <article class="cl-consist-panel" data-consist-panel="@line.LineId" hidden="@panelHidden">
+                    <header class="cl-consist-head">
+                        <div>
+                            <p class="cl-consist-line">
+                                <span class="cl-consist-line-swatch" style="--line-color:@line.LineColor" aria-hidden="true"></span>
+                                <strong>@line.LineName</strong>
+                                <span class="cl-consist-code">@line.LineId</span>
+                            </p>
+                            <p class="cl-consist-meta">@line.TrainCount KA hari kerja dan @line.StationCount stasiun di jalur ini.</p>
+                        </div>
+                        <div class="cl-consist-formation">
+                            <span class="cl-consist-formation-label">Formasi</span>
+                            <strong>@formationText</strong>
+                            <span class="cl-consist-formation-cars">@(formation?.CarCount ?? "Belum tercantum")</span>
+                        </div>
+                    </header>
+
+                    @if (sizes.Count > 0)
+                    {
+                        <div class="cl-consist-sizes" role="group" aria-label="Pilih jumlah gerbong">
+                            @foreach (var size in sizes)
+                            {
+                                <button type="button"
+                                        class="cl-consist-size"
+                                        data-consist-size="@size"
+                                        aria-pressed="@(size == defaultSize ? "true" : "false")">SF@size</button>
+                            }
+                        </div>
+                        <div class="cl-consist-scroll" tabindex="0" role="group" aria-label="Rangkaian @line.LineName, geser ke samping untuk melihat semua gerbong">
+                            <ol class="cl-consist-track"
+                                data-consist-track
+                                data-line-name="@line.LineName"></ol>
+                        </div>
+                        <p class="cl-consist-readout" data-consist-readout aria-live="polite">Klik gerbong untuk melihat detail posisinya di rangkaian.</p>
+                    }
+                    else
+                    {
+                        <p class="cl-consist-unavailable">GAPEKA 2026 tidak memuat jumlah gerbong untuk line ini, jadi susunan rangkaian belum bisa ditampilkan. Nomor KA dan daftar stasiun tetap tersedia di bawah.</p>
+                    }
+
+                    <ul class="cl-consist-legend">
+                        <li><span class="cl-legend-swatch cl-legend-swatch--women" aria-hidden="true"></span>Khusus wanita (gerbong depan dan belakang)</li>
+                        <li><span class="cl-legend-swatch" aria-hidden="true"></span>Gerbong umum</li>
+                    </ul>
+
+                    <div class="cl-consist-notes">
+                        <p class="cl-consist-note">@(formation?.FleetNote ?? "Data formasi resmi per line belum tersedia.")</p>
+                        <p class="cl-consist-note">@(formation?.SerialNote ?? string.Empty)</p>
+                        @if (formation != null && !string.IsNullOrWhiteSpace(formation.SourceUrl))
+                        {
+                            <p class="cl-consist-source">Sumber: <a href="@formation.SourceUrl" target="_blank" rel="noopener">@formation.SourceName</a> · @formation.SourceDate</p>
+                        }
+                    </div>
+
+                    <details class="cl-consist-stops">
+                        <summary>Stasiun yang dilayani (@line.StationCount)</summary>
+                        <ul class="cl-consist-stops-list">
+                            @foreach (var stop in line.Stations)
+                            {
+                                <li><span class="cl-stop-code">@stop.Code</span>@stop.Name</li>
+                            }
+                        </ul>
+                    </details>
+                </article>
+            }
+        </div>
     </div>
 </section>
 

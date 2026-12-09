@@ -6,6 +6,7 @@ namespace KaiPortalMvc.Services
     public interface IGapekaScheduleService
     {
         IReadOnlyList<StationOption> GetStations();
+        IReadOnlyList<LineSummary> GetLineSummaries();
         IReadOnlyList<JadwalKrl> Search(string? originCode, string? destinationCode, string? timeFrom, string? timeTo);
         JadwalKrl? GetLastTrainOption(string? originCode, string? destinationCode);
     }
@@ -45,6 +46,27 @@ namespace KaiPortalMvc.Services
                 })
                 .OrderBy(s => s.Name)
                 .ToList();
+        }
+
+        public IReadOnlyList<LineSummary> GetLineSummaries()
+        {
+            return _lines.Select(line => new LineSummary
+            {
+                LineId = line.LineId,
+                LineName = line.LineName,
+                LineColor = line.LineColor,
+                TrainCount = line.Trains.Count,
+                Stations = line.Trains
+                    .SelectMany(t => t.Stops)
+                    .GroupBy(s => s.StationCode)
+                    .Select(g => new StationOption
+                    {
+                        Code = g.Key,
+                        Name = g.First().StationName
+                    })
+                    .OrderBy(s => s.Name)
+                    .ToList()
+            }).ToList();
         }
 
         public IReadOnlyList<JadwalKrl> Search(string? originCode, string? destinationCode, string? timeFrom, string? timeTo)

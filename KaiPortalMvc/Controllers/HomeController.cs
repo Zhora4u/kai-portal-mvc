@@ -248,6 +248,65 @@ namespace KaiPortalMvc.Controllers
             }
         };
 
+        private static readonly List<LineFormationInfo> _lineFormations = new()
+        {
+            new LineFormationInfo
+            {
+                LineId = "BOO",
+                CarCount = "8-12 gerbong",
+                Formation = "SF8 / SF10 / SF12 (campuran)",
+                FleetNote = "Lintas Bogor masih dilayani campuran SF8, SF10, dan SF12. Lima trainset CLI-125/CLI-225 berformasi SF12.",
+                SerialNote = "Nomor seri rangkaian per KA tidak dicantumkan di GAPEKA 2026 dan tidak dipublikasikan per jadwal.",
+                SourceName = "KAI Commuter via CNBC Indonesia",
+                SourceUrl = "https://www.cnbcindonesia.com/news/20260715174737-7-751098/peron-67-dan-8-stasiun-bogor-rampung-layanan-commuter-sf12-dimulai",
+                SourceDate = "15 Juli 2026"
+            },
+            new LineFormationInfo
+            {
+                LineId = "CKR",
+                CarCount = "10-12 gerbong",
+                Formation = "SF10 / SF12",
+                FleetNote = "25 rangkaian beroperasi: 16 SF12 dan 9 SF10. Tidak ada rangkaian SF8 di Cikarang Line.",
+                SerialNote = "Nomor seri rangkaian per KA tidak dicantumkan di GAPEKA 2026. Nomor KA di atas bukan nomor seri rangkaian.",
+                SourceName = "KAI, 7 Desember 2026",
+                SourceUrl = "https://www.kai.id/publikasi/artikel-berita/kai-operasikan-25-rangkaian-sf10-dan-sf12-di-cikarang-line-tambah-kapasitas-angkut-pelanggan",
+                SourceDate = "7 Desember 2026"
+            },
+            new LineFormationInfo
+            {
+                LineId = "RKB",
+                CarCount = "8-10 gerbong",
+                Formation = "SF8 / SF10",
+                FleetNote = "Peningkatan ke SF12 masih disiapkan bertahap bersama kesiapan elektrifikasi dan peron lintas Rangkasbitung.",
+                SerialNote = "Nomor seri rangkaian per KA tidak dicantumkan di GAPEKA 2026 dan dapat berubah mengikuti ketersediaan sarana.",
+                SourceName = "KAI Commuter via Kompas.com",
+                SourceUrl = "https://money.kompas.com/read/2026/04/11/133248726/kai-commuter-siapkan-krl-12-gerbong-tanah-abangrangkasbitung-angkut-lebih",
+                SourceDate = "11 April 2026"
+            },
+            new LineFormationInfo
+            {
+                LineId = "TNG",
+                CarCount = "8-10 gerbong",
+                Formation = "SF8 / SF10",
+                FleetNote = "SF12 belum dioperasikan di lintas Duri-Tangerang karena kesiapan prasarana belum mencukupi.",
+                SerialNote = "Nomor seri rangkaian per KA tidak dicantumkan di GAPEKA 2026 dan tidak dipublikasikan per jadwal.",
+                SourceName = "KAI Commuter via Kompas.com",
+                SourceUrl = "https://kumpulanberitaterkini.com/read/135788/keluhan-kepadatan-krl-duri-tangerang-kci-jelaskan-batas-frekuensi-dan-rangkaian",
+                SourceDate = "26 September 2026"
+            },
+            new LineFormationInfo
+            {
+                LineId = "TPK",
+                CarCount = "Belum tercantum",
+                Formation = "Belum tersedia",
+                FleetNote = "Belum ada rilis formasi resmi 2026 per KA untuk Tanjung Priuk. GAPEKA hanya memuat nomor KA dan jadwal.",
+                SerialNote = "Nomor seri rangkaian per KA tidak tercantum di GAPEKA 2026. Verifikasi melalui kanal resmi KAI Commuter.",
+                SourceName = "Atransum GAPEKA 2026",
+                SourceUrl = "https://atransum.com/gapeka-2026",
+                SourceDate = "1 Desember 2026"
+            }
+        };
+
         public IActionResult Index(string? asal, string? tujuan, string? kelas, string? tanggal, int penumpang = 1)
         {
             var semuaStasiun = _dataJadwal
@@ -307,7 +366,9 @@ namespace KaiPortalMvc.Controllers
                 TotalDirectTrips = allJourneys.Count,
                 LastTrain = lastTrain,
                 DaftarKrl = _daftarKrl,
-                DaftarKajj = _daftarKajj
+                DaftarKajj = _daftarKajj,
+                LineFormations = _lineFormations,
+                LineSummaries = _gapekaSchedule.GetLineSummaries().ToList()
             };
 
             return View(viewModel);

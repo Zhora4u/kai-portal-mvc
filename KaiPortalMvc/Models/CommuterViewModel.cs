@@ -85,6 +85,28 @@
         public string WarnaAksen { get; set; } = string.Empty;
     }
 
+    public class LineSummary
+    {
+        public string LineId { get; set; } = string.Empty;
+        public string LineName { get; set; } = string.Empty;
+        public string LineColor { get; set; } = string.Empty;
+        public int TrainCount { get; set; }
+        public List<StationOption> Stations { get; set; } = new();
+        public int StationCount => Stations.Count;
+    }
+
+    public class LineFormationInfo
+    {
+        public string LineId { get; set; } = string.Empty;
+        public string CarCount { get; set; } = "Tidak tercantum";
+        public string Formation { get; set; } = "Tidak tersedia";
+        public string FleetNote { get; set; } = string.Empty;
+        public string SerialNote { get; set; } = "Nomor seri rangkaian per KA tidak dipublikasikan.";
+        public string SourceName { get; set; } = string.Empty;
+        public string SourceUrl { get; set; } = string.Empty;
+        public string SourceDate { get; set; } = string.Empty;
+    }
+
     public class CommuterViewModel
     {
         public string? Origin { get; set; }
@@ -98,5 +120,12 @@
         public JadwalKrl? LastTrain { get; set; }
         public List<TipeArmada> DaftarKrl { get; set; } = new();
         public List<TipeKajj> DaftarKajj { get; set; } = new();
+        public List<LineFormationInfo> LineFormations { get; set; } = new();
+        public List<LineSummary> LineSummaries { get; set; } = new();
+
+        public LineFormationInfo? GetLineFormation(string? lineId)
+        {
+            return LineFormations.FirstOrDefault(f => string.Equals(f.LineId, lineId, StringComparison.OrdinalIgnoreCase));
+        }
     }
 }
